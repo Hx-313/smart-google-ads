@@ -32,6 +32,9 @@ migrate_working_dir/
 .pub/
 /build/
 /coverage/
+.gradle/
+android/.gradle/
+android/build/
 
 # Symbolication related
 app.*.symbols
