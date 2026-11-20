@@ -1,11 +1,18 @@
 ## 0.3.0
 
-* Migrated to Flutter 3.50+ decoupled UI framework:
-  * Added direct dependencies on `material_ui: ^1.11.1` and `cupertino_ui: ^1.1.7`.
-  * Migrated away from deprecated `package:flutter/material.dart` and `package:flutter/cupertino.dart`.
-* Upgraded `firebase_remote_config` to `^7.1.0` (with Firebase Core 5.2.0 and BoM 35 support).
-* Updated minimum Android deployment target to `minSdk 24`.
-* Modernized example app dependencies and imports.
+* **Flutter Decoupled UI Architecture:**
+  * Added dependencies on standalone `material_ui: ^1.11.1` and `cupertino_ui: ^1.1.7`.
+  * Migrated all internal imports from the deprecated `package:flutter/material.dart` and `package:flutter/cupertino.dart` paths to `package:material_ui/material_ui.dart` and `package:cupertino_ui/cupertino_ui.dart`.
+  * Fully compatible with Flutter 3.47+ through Flutter 3.50+ / Dart 3.14+.
+* **Package Updates:**
+  * Upgraded `firebase_remote_config` to `^7.1.0` (incorporating `firebase_core 5.2.0` and Firebase BoM 35 support).
+  * Validated full compatibility with `google_mobile_ads: ^9.2.0` (UMP 4.0 and Next-Gen GMA SDK 1.3.1).
+* **Platform & SDK Requirements:**
+  * Updated Android deployment requirement to `minSdk 24` to satisfy Firebase BoM 35.
+  * Verified Swift Package Manager (SPM) default support for iOS/macOS builds.
+* **Example App & Developer Experience:**
+  * Updated example app to use the local package path and `material_ui: ^1.11.1`.
+  * Cleaned up analyzer warnings and formatting according to latest `flutter_lints 6.0`.
 
 ## 0.2.4
 * Google-ads version bumped to 9.2.0 
