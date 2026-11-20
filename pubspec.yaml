@@ -1,6 +1,6 @@
 name: smart_google_ads
 description: "A lifecycle-safe Flutter Google Mobile Ads package with optional UMP consent, age restrictions, Remote Config, and smart ad widgets."
-version: 0.2.4
+version: 0.3.0
 repository: https://github.com/Hx-313/smart-google-ads
 issue_tracker: https://github.com/Hx-313/smart-google-ads/issues
 
@@ -9,10 +9,12 @@ environment:
   flutter: ">=3.44.0"
 
 dependencies:
-  firebase_remote_config: ^6.6.0
+  cupertino_ui: ^1.1.7
+  firebase_remote_config: ^7.1.0
   flutter:
     sdk: flutter
   google_mobile_ads: ^9.2.0
+  material_ui: ^1.11.1
 
 dev_dependencies:
   flutter_test:

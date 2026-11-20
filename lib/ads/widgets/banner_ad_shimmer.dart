@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A theme-aware animated loading skeleton for banner ads.
 ///
@@ -133,20 +133,17 @@ class _AnimatedBannerAdShimmerState extends State<_AnimatedBannerAdShimmer>
               final innerHeight = (availableHeight - verticalInset * 2)
                   .clamp(0.0, availableHeight)
                   .toDouble();
-              final iconDimension = innerHeight
-                  .clamp(0.0, 36.0)
-                  .toDouble();
+              final iconDimension = innerHeight.clamp(0.0, 36.0).toDouble();
               final primaryLineHeight = (innerHeight * 0.3)
                   .clamp(0.0, 9.0)
                   .toDouble();
               final secondaryLineHeight = (innerHeight * 0.25)
                   .clamp(0.0, 7.0)
                   .toDouble();
-              final lineGap = (innerHeight -
-                      primaryLineHeight -
-                      secondaryLineHeight)
-                  .clamp(0.0, 5.0)
-                  .toDouble();
+              final lineGap =
+                  (innerHeight - primaryLineHeight - secondaryLineHeight)
+                      .clamp(0.0, 5.0)
+                      .toDouble();
               final buttonHeight = (innerHeight * 0.42)
                   .clamp(0.0, 24.0)
                   .toDouble();

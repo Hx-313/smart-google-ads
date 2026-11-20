@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 
@@ -74,14 +74,8 @@ void main() {
   });
 
   test('omitted consent is disabled in debug and enabled in release', () {
-    expect(
-      AdsBootstrap.resolveConsentOptions(debug: true).enabled,
-      isFalse,
-    );
-    expect(
-      AdsBootstrap.resolveConsentOptions(debug: false).enabled,
-      isTrue,
-    );
+    expect(AdsBootstrap.resolveConsentOptions(debug: true).enabled, isFalse);
+    expect(AdsBootstrap.resolveConsentOptions(debug: false).enabled, isTrue);
 
     const explicit = AdsConsentOptions.disabled();
     expect(
@@ -93,34 +87,37 @@ void main() {
     );
   });
 
-  test('does not initialize Mobile Ads when consent denies ad access', () async {
-    AdsService.reset();
-    var sdkInitialized = false;
-    const config = AdsConfig(
-      bannerIds: PlatformAdIds(debug: 'banner-id'),
-      bannerEnabled: true,
-      interstitialEnabled: false,
-      nativeEnabled: false,
-      appOpenEnabled: false,
-      rewardedEnabled: false,
-      directInterstitialEnabled: false,
-      preloadEnabled: false,
-    );
-
-    try {
-      final ads = await AdsService.initialize(
-        keyProvider: const DirectAdsKeyProvider(config),
-        consentChecker: () async => false,
-        sdkInitializer: () async => sdkInitialized = true,
+  test(
+    'does not initialize Mobile Ads when consent denies ad access',
+    () async {
+      AdsService.reset();
+      var sdkInitialized = false;
+      const config = AdsConfig(
+        bannerIds: PlatformAdIds(debug: 'banner-id'),
+        bannerEnabled: true,
+        interstitialEnabled: false,
+        nativeEnabled: false,
+        appOpenEnabled: false,
+        rewardedEnabled: false,
+        directInterstitialEnabled: false,
+        preloadEnabled: false,
       );
 
-      expect(sdkInitialized, isFalse);
-      expect(AdsService.isInitialized, isTrue);
-      expect(ads.hasBanner, isFalse);
-    } finally {
-      AdsService.reset();
-    }
-  });
+      try {
+        final ads = await AdsService.initialize(
+          keyProvider: const DirectAdsKeyProvider(config),
+          consentChecker: () async => false,
+          sdkInitializer: () async => sdkInitialized = true,
+        );
+
+        expect(sdkInitialized, isFalse);
+        expect(AdsService.isInitialized, isTrue);
+        expect(ads.hasBanner, isFalse);
+      } finally {
+        AdsService.reset();
+      }
+    },
+  );
 
   test('initializes Mobile Ads when consent is later granted', () async {
     AdsService.reset();
@@ -254,32 +251,35 @@ void main() {
     expect(client.formCalls, 0);
   });
 
-  test('app-open coordinator reacts only to foreground and stops after dispose', () async {
-    final states = StreamController<AppState>.broadcast();
-    var foregroundCallbacks = 0;
-    final coordinator = AppOpenLifecycleCoordinator(
-      appStateStream: states.stream,
-      onForeground: () => foregroundCallbacks++,
-    );
+  test(
+    'app-open coordinator reacts only to foreground and stops after dispose',
+    () async {
+      final states = StreamController<AppState>.broadcast();
+      var foregroundCallbacks = 0;
+      final coordinator = AppOpenLifecycleCoordinator(
+        appStateStream: states.stream,
+        onForeground: () => foregroundCallbacks++,
+      );
 
-    try {
-      await coordinator.start();
-      states
-        ..add(AppState.background)
-        ..add(AppState.foreground);
-      await Future<void>.delayed(Duration.zero);
+      try {
+        await coordinator.start();
+        states
+          ..add(AppState.background)
+          ..add(AppState.foreground);
+        await Future<void>.delayed(Duration.zero);
 
-      expect(foregroundCallbacks, 1);
+        expect(foregroundCallbacks, 1);
 
-      await coordinator.dispose();
-      states.add(AppState.foreground);
-      await Future<void>.delayed(Duration.zero);
-      expect(foregroundCallbacks, 1);
-    } finally {
-      await coordinator.dispose();
-      await states.close();
-    }
-  });
+        await coordinator.dispose();
+        states.add(AppState.foreground);
+        await Future<void>.delayed(Duration.zero);
+        expect(foregroundCallbacks, 1);
+      } finally {
+        await coordinator.dispose();
+        await states.close();
+      }
+    },
+  );
 
   test('app-open foreground gate skips the first opportunity and resets', () {
     final gate = AppOpenForegroundGate(skippedForegrounds: 1);
@@ -320,19 +320,16 @@ void main() {
     AdsService.reset();
   });
 
-  testWidgets(
-    'banner placeholder includes the animated shimmer',
-    (tester) async {
-      await tester.pumpWidget(
-        const MaterialApp(home: BannerAdShimmer()),
-      );
+  testWidgets('banner placeholder includes the animated shimmer', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const MaterialApp(home: BannerAdShimmer()));
 
-      expect(find.byType(BannerAdShimmer), findsOneWidget);
-      expect(find.byType(ShaderMask), findsOneWidget);
+    expect(find.byType(BannerAdShimmer), findsOneWidget);
+    expect(find.byType(ShaderMask), findsOneWidget);
 
-      await tester.pumpWidget(const SizedBox.shrink());
-    },
-  );
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
 
   testWidgets(
     'SmartBannerAdWidget has center alignment and isLarge false by default',
@@ -344,9 +341,7 @@ void main() {
       await tester.pumpWidget(
         const MaterialApp(
           home: Scaffold(
-            body: SmartBannerAdWidget(
-              placeholder: Text('test-placeholder'),
-            ),
+            body: SmartBannerAdWidget(placeholder: Text('test-placeholder')),
           ),
         ),
       );

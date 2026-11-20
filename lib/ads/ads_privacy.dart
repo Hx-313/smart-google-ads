@@ -138,8 +138,7 @@ class GoogleAdsConsentClient implements AdsConsentClient {
   final ConsentInformation _consentInformation;
 
   GoogleAdsConsentClient({ConsentInformation? consentInformation})
-    : _consentInformation =
-          consentInformation ?? ConsentInformation.instance;
+    : _consentInformation = consentInformation ?? ConsentInformation.instance;
 
   @override
   Future<void> requestConsentInfoUpdate(AdsConsentOptions options) {

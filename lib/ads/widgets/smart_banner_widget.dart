@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 
 import '../ads_service.dart';
@@ -87,11 +87,15 @@ class _SmartBannerAdWidgetState extends State<SmartBannerAdWidget> {
       final width = MediaQuery.of(context).size.width.truncate();
       final size = widget.isLarge
           ? (await AdSize.getLargeAnchoredAdaptiveBannerAdSize(width) ??
-              // ignore: deprecated_member_use
-              await AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(width))
+                // ignore: deprecated_member_use
+                await AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(
+                  width,
+                ))
           // ignore: deprecated_member_use
-          : (await AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(width) ??
-              await AdSize.getLargeAnchoredAdaptiveBannerAdSize(width));
+          : (await AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(
+                  width,
+                ) ??
+                await AdSize.getLargeAnchoredAdaptiveBannerAdSize(width));
 
       if (!mounted || !_isCurrentAttempt(attempt)) return;
       if (size == null) {
@@ -120,8 +124,7 @@ class _SmartBannerAdWidgetState extends State<SmartBannerAdWidget> {
             try {
               dPrint('✅ Banner loaded successfully');
               final platformSize = await (ad as BannerAd).getPlatformAdSize();
-              if (!_isCurrentAttempt(attempt) ||
-                  !identical(_bannerAd, ad)) {
+              if (!_isCurrentAttempt(attempt) || !identical(_bannerAd, ad)) {
                 return;
               }
 

@@ -9,7 +9,9 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  smart_google_ads: ^0.2.3
+  smart_google_ads:
+    path: ../
+  material_ui: ^1.11.1
 dev_dependencies:
   flutter_launcher_icons: "^0.14.4"
   flutter_lints: ^6.0.0

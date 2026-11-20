@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:smart_google_ads/smart_google_ads.dart';
 
 // Test Ad Unit IDs provided for Android & iOS fallbacks

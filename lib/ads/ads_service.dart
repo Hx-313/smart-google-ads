@@ -94,8 +94,7 @@ class AdsService {
 
   // ── App Open suppression ──
   AppOpenLifecycleCoordinator? _appOpenLifecycleCoordinator;
-  final AppOpenForegroundGate _appOpenForegroundGate =
-      AppOpenForegroundGate();
+  final AppOpenForegroundGate _appOpenForegroundGate = AppOpenForegroundGate();
   Timer? _appOpenForegroundTimer;
   int _foregroundTransitionCount = 0;
   bool _interstitialJustDismissed = false;
@@ -154,9 +153,11 @@ class AdsService {
     if (isProUser != null) service._isProUser = isProUser;
     service._keyProvider = keyProvider;
     service._consentChecker = consentChecker;
-    service._sdkInitializer = sdkInitializer ?? () async {
-      await MobileAds.instance.initialize();
-    };
+    service._sdkInitializer =
+        sdkInitializer ??
+        () async {
+          await MobileAds.instance.initialize();
+        };
 
     // Fetch config
     final fetchedConfig = await keyProvider.getConfig();
@@ -208,9 +209,10 @@ class AdsService {
     if (_sdkInitialized) return true;
 
     try {
-      await (_sdkInitializer ?? () async {
-        await MobileAds.instance.initialize();
-      })();
+      await (_sdkInitializer ??
+          () async {
+            await MobileAds.instance.initialize();
+          })();
       _sdkInitialized = true;
       return true;
     } catch (error, stackTrace) {
@@ -882,7 +884,9 @@ class AdsService {
 
     try {
       final allowed = await checker();
-      if (!allowed) dPrint('🛡️ AdsService: consent gate is blocking ad requests');
+      if (!allowed) {
+        dPrint('🛡️ AdsService: consent gate is blocking ad requests');
+      }
       return allowed;
     } catch (error) {
       dPrint('⚠️ AdsService: consent check failed; blocking ads: $error');

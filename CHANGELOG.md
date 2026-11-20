@@ -1,3 +1,12 @@
+## 0.3.0
+
+* Migrated to Flutter 3.50+ decoupled UI framework:
+  * Added direct dependencies on `material_ui: ^1.11.1` and `cupertino_ui: ^1.1.7`.
+  * Migrated away from deprecated `package:flutter/material.dart` and `package:flutter/cupertino.dart`.
+* Upgraded `firebase_remote_config` to `^7.1.0` (with Firebase Core 5.2.0 and BoM 35 support).
+* Updated minimum Android deployment target to `minSdk 24`.
+* Modernized example app dependencies and imports.
+
 ## 0.2.4
 * Google-ads version bumped to 9.2.0 
 

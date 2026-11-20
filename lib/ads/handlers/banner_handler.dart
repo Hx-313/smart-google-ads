@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 
 import '../ads_types.dart';
@@ -28,11 +28,15 @@ class BannerHandler extends BaseAdHandler {
     final width = screenWidth.truncate();
     final size = isLarge
         ? (await AdSize.getLargeAnchoredAdaptiveBannerAdSize(width) ??
-            // ignore: deprecated_member_use
-            await AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(width))
+              // ignore: deprecated_member_use
+              await AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(
+                width,
+              ))
         // ignore: deprecated_member_use
-        : (await AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(width) ??
-            await AdSize.getLargeAnchoredAdaptiveBannerAdSize(width));
+        : (await AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(
+                width,
+              ) ??
+              await AdSize.getLargeAnchoredAdaptiveBannerAdSize(width));
     if (size == null) return false;
 
     _adSize = size;
