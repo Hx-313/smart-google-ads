@@ -20,6 +20,13 @@ consent support.
 
 [▶ Watch the smart_google_ads demo](https://github.com/Hx-313/videos/blob/main/smart-google-ads-demo.mp4)
 
+## What's New
+
+* **Drawer & `endDrawer` Ad Policy Protection (`SmartScaffold`):** Drop-in `SmartScaffold` automatically hides banner ads whenever a `drawer` or `endDrawer` opens and places `bannerAd` in a policy-safe slot above `bottomNavigationBar` and below `SnackBar`. Existing `Scaffold`s can also pass `onDrawerChanged: AdsService.instance.bannerController.onDrawerChanged`.
+* **Real-Time Banner-Aware `SnackBar` (`SmartSnackBar`):** `SmartSnackBar.show(...)` / `context.showSmartSnackBar(...)` listens to `BannerAdController.effectiveBannerHeight` and animates its bottom offset in real time whenever a banner loads, resizes, or hides—preventing `SnackBar` overlap even when a banner is inside `Scaffold.body` or a `Stack`.
+* **Expanded `SmartDialog` Coverage:** Added `SmartDialog.showMenu` (for popup menus) and `SmartDialog.showGeneralDialog` using the same guaranteed `try / finally` blocker lifecycle.
+* **Keyed Overlay Blockers (`BannerAdController`):** Added `addBlocker(token)` / `removeBlocker(token)` alongside `onDialogOpened()` / `onDialogClosed()` so overlapping drawers, menus, and dialogs never interfere with each other's visibility state.
+
 ## Step 1 — Install the package
 
 ```bash
@@ -528,10 +535,10 @@ stable top or bottom placement. For a scrolling feed, use the underlying
 `google_mobile_ads` inline adaptive banner APIs instead of placing an anchored
 banner inside the feed.
 
-## Step 12 — Use SmartDialog for modal UI
+## Step 12 — Protect modals, drawers, menus, and SnackBars
 
-Do not call Flutter's `showDialog`, `showModalBottomSheet`, or
-`showCupertinoDialog` directly when a banner can be on screen. Use
+Do not call Flutter's `showDialog`, `showModalBottomSheet`, `showCupertinoDialog`,
+`showMenu`, or `showGeneralDialog` directly when a banner can be on screen. Use
 `SmartDialog` (or the `BuildContext` extensions) so the banner is hidden while
 the modal is open and app-open ads are blocked during the modal flow. State is
 restored even if the modal throws or is dismissed:
@@ -557,6 +564,63 @@ await context.showSmartBottomSheet<void>(
     child: Center(child: Text('Ad-aware bottom sheet')),
   ),
 );
+
+await SmartDialog.showMenu<String>(
+  context: context,
+  position: const RelativeRect.fromLTRB(0, 80, 16, 0),
+  items: const [
+    PopupMenuItem(value: 'share', child: Text('Share')),
+  ],
+);
+```
+
+### Protect `Drawer` / `endDrawer` and `BottomNavigationBar`
+
+Use `SmartScaffold` as a drop-in replacement for `Scaffold` to automatically
+hide banners while a `drawer` or `endDrawer` is open and keep `bannerAd` above
+`bottomNavigationBar` and below `SnackBar`:
+
+```dart
+SmartScaffold(
+  appBar: AppBar(title: const Text('Home')),
+  drawer: const Drawer(child: Text('Navigation')),
+  bannerAd: const SmartBannerAdWidget(),
+  bottomNavigationBar: NavigationBar(destinations: ...),
+  body: const Center(child: Text('Content')),
+)
+```
+
+If you prefer to keep a standard `Scaffold`, wire `BannerAdController` directly:
+
+```dart
+Scaffold(
+  onDrawerChanged: AdsService.instance.bannerController.onDrawerChanged,
+  onEndDrawerChanged: AdsService.instance.bannerController.onEndDrawerChanged,
+  drawer: const Drawer(child: Text('Navigation')),
+  body: ...,
+)
+```
+
+### Real-time banner-aware `SnackBar`
+
+If `SmartBannerAdWidget` is placed inside `Scaffold.body` or a `Stack` instead of
+`SmartScaffold.bannerAd`, use `SmartSnackBar` so the `SnackBar` adjusts its
+bottom offset in real time whenever the banner loads, resizes, or hides:
+
+```dart
+context.showSmartSnackBar(
+  content: const Text('Saved changes'),
+);
+```
+
+For custom overlays (such as `MenuAnchor` or `OverlayPortal`), use keyed
+blockers on `BannerAdController`:
+
+```dart
+final ctrl = AdsService.instance.bannerController;
+ctrl.addBlocker('custom_menu');
+// ... later when closed:
+ctrl.removeBlocker('custom_menu');
 ```
 
 For camera, file picker, permission, share sheet, or another flow that can

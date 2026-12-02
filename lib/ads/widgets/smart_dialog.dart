@@ -202,6 +202,80 @@ class SmartDialog {
       _closeOverlay(blocker);
     }
   }
+
+  /// Show a popup menu and hide banner while open
+  static Future<T?> showMenu<T>({
+    required BuildContext context,
+    required RelativeRect position,
+    required List<PopupMenuEntry<T>> items,
+    T? initialValue,
+    double? elevation,
+    Color? shadowColor,
+    Color? surfaceTintColor,
+    String? semanticLabel,
+    ShapeBorder? shape,
+    Color? color,
+    bool useRootNavigator = false,
+    BoxConstraints? constraints,
+    Clip clipBehavior = Clip.none,
+    RouteSettings? routeSettings,
+  }) async {
+    final blocker = _openOverlay();
+
+    try {
+      return await material.showMenu<T>(
+        context: context,
+        position: position,
+        items: items,
+        initialValue: initialValue,
+        elevation: elevation,
+        shadowColor: shadowColor,
+        surfaceTintColor: surfaceTintColor,
+        semanticLabel: semanticLabel,
+        shape: shape,
+        color: color,
+        useRootNavigator: useRootNavigator,
+        constraints: constraints,
+        clipBehavior: clipBehavior,
+        routeSettings: routeSettings,
+      );
+    } finally {
+      _closeOverlay(blocker);
+    }
+  }
+
+  /// Show a general dialog and hide banner while open
+  static Future<T?> showGeneralDialog<T>({
+    required BuildContext context,
+    required RoutePageBuilder pageBuilder,
+    bool barrierDismissible = false,
+    String? barrierLabel,
+    Color barrierColor = const Color(0x80000000),
+    Duration transitionDuration = const Duration(milliseconds: 200),
+    RouteTransitionsBuilder? transitionBuilder,
+    bool useRootNavigator = true,
+    RouteSettings? routeSettings,
+    Offset? anchorPoint,
+  }) async {
+    final blocker = _openOverlay();
+
+    try {
+      return await material.showGeneralDialog<T>(
+        context: context,
+        pageBuilder: pageBuilder,
+        barrierDismissible: barrierDismissible,
+        barrierLabel: barrierLabel,
+        barrierColor: barrierColor,
+        transitionDuration: transitionDuration,
+        transitionBuilder: transitionBuilder,
+        useRootNavigator: useRootNavigator,
+        routeSettings: routeSettings,
+        anchorPoint: anchorPoint,
+      );
+    } finally {
+      _closeOverlay(blocker);
+    }
+  }
 }
 
 /// Extension on BuildContext for easy access to SmartDialog

@@ -50,6 +50,15 @@ class _SmartBannerAdWidgetState extends State<SmartBannerAdWidget> {
     _loadIfNeeded();
   }
 
+  @override
+  void didUpdateWidget(covariant SmartBannerAdWidget oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.showAd != widget.showAd ||
+        oldWidget.padding != widget.padding) {
+      _syncBannerHeight();
+    }
+  }
+
   Future<void> _loadIfNeeded() async {
     if (_isLoading || _loaded || _bannerAd != null || _isFailed) return;
 
@@ -136,6 +145,7 @@ class _SmartBannerAdWidgetState extends State<SmartBannerAdWidget> {
                 _isLoading = false;
                 _isFailed = false;
               });
+              _syncBannerHeight();
             } catch (error, stackTrace) {
               dPrint('❌ Banner load callback failed: $error');
               dPrint('$stackTrace');
@@ -179,7 +189,24 @@ class _SmartBannerAdWidgetState extends State<SmartBannerAdWidget> {
       _isLoading = false;
       _isFailed = true;
     });
+    _reportBannerHeight(0.0);
     ad?.dispose();
+  }
+
+  void _syncBannerHeight() {
+    if (!_loaded || _size == null || !widget.showAd) {
+      _reportBannerHeight(0.0);
+      return;
+    }
+    _reportBannerHeight(_size!.height.toDouble() + widget.padding.vertical);
+  }
+
+  void _reportBannerHeight(double height) {
+    if (!AdsService.isInitialized) return;
+    final ctrl = AdsService.instance.bannerController;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      ctrl.setBannerHeight(height);
+    });
   }
 
   @override
@@ -187,6 +214,7 @@ class _SmartBannerAdWidgetState extends State<SmartBannerAdWidget> {
     _loadTimer?.cancel();
     _loadTimer = null;
     _loadAttempt++;
+    _reportBannerHeight(0.0);
     _bannerAd?.dispose();
     _bannerAd = null;
     super.dispose();

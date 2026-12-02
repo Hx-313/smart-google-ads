@@ -69,38 +69,55 @@ class ExampleHomePage extends StatefulWidget {
 }
 
 class _ExampleHomePageState extends State<ExampleHomePage> {
+  final _scaffoldKey = GlobalKey<ScaffoldState>();
   int _rewardCount = 0;
 
   @override
   Widget build(BuildContext context) {
     final ads = AdsService.instance;
 
-    return Scaffold(
-      appBar: AppBar(title: const Text('Smart Google Ads Suite'), elevation: 2),
+    return SmartScaffold(
+      scaffoldKey: _scaffoldKey,
+      appBar: AppBar(
+        title: const Text('Smart Google Ads Suite'),
+        elevation: 2,
+      ),
+      drawer: Drawer(
+        child: SafeArea(
+          child: ListView(
+            padding: const EdgeInsets.all(16),
+            children: const [
+              Text(
+                'SmartScaffold Drawer',
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+              ),
+              SizedBox(height: 8),
+              Text('Banner ads are automatically hidden while this drawer is open.'),
+            ],
+          ),
+        ),
+      ),
+      endDrawer: Drawer(
+        child: SafeArea(
+          child: ListView(
+            padding: const EdgeInsets.all(16),
+            children: const [
+              Text(
+                'SmartScaffold EndDrawer',
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+              ),
+              SizedBox(height: 8),
+              Text('Banner ads are automatically hidden while this endDrawer is open.'),
+            ],
+          ),
+        ),
+      ),
+      bannerAd: const SmartBannerAdWidget(
+        padding: EdgeInsets.symmetric(vertical: 4),
+      ),
       body: SafeArea(
         child: Column(
           children: [
-            const Card(
-              child: Padding(
-                padding: EdgeInsets.symmetric(vertical: 12),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      '1. Adaptive Banner Ad',
-                      style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 16,
-                      ),
-                    ),
-                    SizedBox(height: 8),
-                    SmartBannerAdWidget(
-                      padding: EdgeInsets.symmetric(vertical: 4),
-                    ),
-                  ],
-                ),
-              ),
-            ),
             Expanded(
               child: ListView(
                 padding: const EdgeInsets.all(16),
@@ -340,7 +357,7 @@ class _ExampleHomePageState extends State<ExampleHomePage> {
                   ),
                   const SizedBox(height: 12),
 
-                  // ── SmartDialog (App Open & Banner Suppressor) ──
+                  // ── SmartDialog & Policy Protection ──
                   Card(
                     child: Padding(
                       padding: const EdgeInsets.all(12),
@@ -348,34 +365,99 @@ class _ExampleHomePageState extends State<ExampleHomePage> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           const Text(
-                            '7. SmartDialog Protection',
+                            '7. Overlay, Drawer & SnackBar Protection',
                             style: TextStyle(
                               fontWeight: FontWeight.bold,
                               fontSize: 16,
                             ),
                           ),
                           const SizedBox(height: 8),
-                          OutlinedButton.icon(
-                            onPressed: () {
-                              SmartDialog.showMaterialDialog<void>(
-                                context: context,
-                                dialog: AlertDialog(
-                                  title: const Text('SmartDialog Active'),
-                                  content: const Text(
-                                    'Banner ads are automatically hidden and App Open ads '
-                                    'are suppressed while this dialog is visible.',
-                                  ),
-                                  actions: [
-                                    TextButton(
-                                      onPressed: () => Navigator.pop(context),
-                                      child: const Text('Close'),
+                          Wrap(
+                            spacing: 8,
+                            runSpacing: 8,
+                            children: [
+                              OutlinedButton.icon(
+                                onPressed: () {
+                                  SmartDialog.showMaterialDialog<void>(
+                                    context: context,
+                                    dialog: AlertDialog(
+                                      title: const Text('SmartDialog Active'),
+                                      content: const Text(
+                                        'Banner ads are automatically hidden and App Open ads '
+                                        'are suppressed while this dialog is visible.',
+                                      ),
+                                      actions: [
+                                        TextButton(
+                                          onPressed: () =>
+                                              Navigator.pop(context),
+                                          child: const Text('Close'),
+                                        ),
+                                      ],
                                     ),
-                                  ],
-                                ),
-                              );
-                            },
-                            icon: const Icon(Icons.security),
-                            label: const Text('Open SmartDialog'),
+                                  );
+                                },
+                                icon: const Icon(Icons.security),
+                                label: const Text('SmartDialog'),
+                              ),
+                              OutlinedButton.icon(
+                                onPressed: () {
+                                  context.showSmartBottomSheet<void>(
+                                    builder: (context) => const SizedBox(
+                                      height: 200,
+                                      child: Center(
+                                        child: Text(
+                                          'Banner hidden while bottom sheet is open',
+                                        ),
+                                      ),
+                                    ),
+                                  );
+                                },
+                                icon: const Icon(Icons.vertical_align_bottom),
+                                label: const Text('SmartBottomSheet'),
+                              ),
+                              OutlinedButton.icon(
+                                onPressed: () {
+                                  SmartDialog.showMenu<String>(
+                                    context: context,
+                                    position: const RelativeRect.fromLTRB(
+                                      24,
+                                      120,
+                                      24,
+                                      0,
+                                    ),
+                                    items: const [
+                                      PopupMenuItem<String>(
+                                        value: 'one',
+                                        child: Text('Protected Menu Item 1'),
+                                      ),
+                                      PopupMenuItem<String>(
+                                        value: 'two',
+                                        child: Text('Protected Menu Item 2'),
+                                      ),
+                                    ],
+                                  );
+                                },
+                                icon: const Icon(Icons.menu_open),
+                                label: const Text('SmartMenu'),
+                              ),
+                              OutlinedButton.icon(
+                                onPressed: () =>
+                                    _scaffoldKey.currentState?.openEndDrawer(),
+                                icon: const Icon(Icons.view_sidebar),
+                                label: const Text('Open EndDrawer'),
+                              ),
+                              OutlinedButton.icon(
+                                onPressed: () {
+                                  context.showSmartSnackBar(
+                                    content: const Text(
+                                      'SmartSnackBar adjusts above banner in real time!',
+                                    ),
+                                  );
+                                },
+                                icon: const Icon(Icons.notifications_active),
+                                label: const Text('SmartSnackBar'),
+                              ),
+                            ],
                           ),
                         ],
                       ),

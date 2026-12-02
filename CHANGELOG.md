@@ -1,3 +1,15 @@
+## Unreleased
+
+* **Drawer & `endDrawer` Ad Policy Protection:**
+  * Added `SmartScaffold` to automatically hide banners when `drawer` or `endDrawer` opens and place `bannerAd` above `bottomNavigationBar` and below `SnackBar`.
+  * Added `BannerAdController.onDrawerChanged(bool)` and `BannerAdController.onEndDrawerChanged(bool)` for zero-friction integration with existing `Scaffold` widgets.
+* **Real-Time Banner-Aware `SnackBar`:**
+  * Added `SmartSnackBar.show(...)` and `BuildContext.showSmartSnackBar(...)` which listen to `BannerAdController.effectiveBannerHeight` and animate bottom offset in real time as banners load, resize, or hide.
+  * Updated `SmartBannerAdWidget` to report its live rendered height to `BannerAdController`.
+* **Keyed Blocker & Modal Extensions:**
+  * Added keyed blocker management (`BannerAdController.addBlocker` / `removeBlocker`) alongside backwards-compatible `onDialogOpened` / `onDialogClosed`.
+  * Added `SmartDialog.showMenu` and `SmartDialog.showGeneralDialog`.
+
 ## 0.3.0
 
 * **Flutter Decoupled UI Architecture:**

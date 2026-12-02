@@ -16,3 +16,5 @@ export 'ads/widgets/banner_ad_shimmer.dart';
 export 'ads/widgets/native_ad_widget.dart';
 export 'ads/widgets/smart_banner_widget.dart';
 export 'ads/widgets/smart_dialog.dart';
+export 'ads/widgets/smart_scaffold.dart';
+export 'ads/widgets/smart_snack_bar.dart';
