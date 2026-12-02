@@ -1,4 +1,4 @@
-## Unreleased
+## 0.4.0
 
 * **Drawer & `endDrawer` Ad Policy Protection:**
   * Added `SmartScaffold` to automatically hide banners when `drawer` or `endDrawer` opens and place `bannerAd` above `bottomNavigationBar` and below `SnackBar`.

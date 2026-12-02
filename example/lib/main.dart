@@ -70,7 +70,10 @@ class ExampleHomePage extends StatefulWidget {
 
 class _ExampleHomePageState extends State<ExampleHomePage> {
   final _scaffoldKey = GlobalKey<ScaffoldState>();
+  static const _customBlockerToken = 'example_custom_overlay';
   int _rewardCount = 0;
+  bool _showBanner = true;
+  bool _customBlockerActive = false;
 
   @override
   Widget build(BuildContext context) {
@@ -112,8 +115,9 @@ class _ExampleHomePageState extends State<ExampleHomePage> {
           ),
         ),
       ),
-      bannerAd: const SmartBannerAdWidget(
-        padding: EdgeInsets.symmetric(vertical: 4),
+      bannerAd: SmartBannerAdWidget(
+        showAd: _showBanner,
+        padding: const EdgeInsets.symmetric(vertical: 4),
       ),
       body: SafeArea(
         child: Column(
@@ -372,6 +376,25 @@ class _ExampleHomePageState extends State<ExampleHomePage> {
                             ),
                           ),
                           const SizedBox(height: 8),
+                          ListenableBuilder(
+                            listenable: ads.bannerController,
+                            builder: (context, _) {
+                              final ctrl = ads.bannerController;
+                              return Text(
+                                'Banner: ${ctrl.shouldHideBanner ? "Hidden" : "Visible"} '
+                                '| Effective height: ${ctrl.effectiveBannerHeight.toStringAsFixed(0)}px',
+                                style: Theme.of(context).textTheme.bodySmall,
+                              );
+                            },
+                          ),
+                          SwitchListTile(
+                            contentPadding: EdgeInsets.zero,
+                            title: const Text('Show Banner Ad (showAd)'),
+                            value: _showBanner,
+                            onChanged: (value) =>
+                                setState(() => _showBanner = value),
+                          ),
+                          const SizedBox(height: 4),
                           Wrap(
                             spacing: 8,
                             runSpacing: 8,
@@ -398,6 +421,37 @@ class _ExampleHomePageState extends State<ExampleHomePage> {
                                 },
                                 icon: const Icon(Icons.security),
                                 label: const Text('SmartDialog'),
+                              ),
+                              OutlinedButton.icon(
+                                onPressed: () {
+                                  SmartDialog.showGeneralDialog<void>(
+                                    context: context,
+                                    barrierDismissible: true,
+                                    barrierLabel: 'Dismiss',
+                                    pageBuilder: (context, _, _) => Center(
+                                      child: Material(
+                                        borderRadius: BorderRadius.circular(12),
+                                        child: Padding(
+                                          padding: const EdgeInsets.all(20),
+                                          child: Column(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              const Text('General Dialog Active'),
+                                              const SizedBox(height: 12),
+                                              TextButton(
+                                                onPressed: () =>
+                                                    Navigator.pop(context),
+                                                child: const Text('Close'),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  );
+                                },
+                                icon: const Icon(Icons.open_in_full),
+                                label: const Text('GeneralDialog'),
                               ),
                               OutlinedButton.icon(
                                 onPressed: () {
@@ -441,10 +495,50 @@ class _ExampleHomePageState extends State<ExampleHomePage> {
                                 label: const Text('SmartMenu'),
                               ),
                               OutlinedButton.icon(
+                                onPressed: () {
+                                  final now = DateTime.now();
+                                  SmartDialog.showDatePicker(
+                                    context: context,
+                                    initialDate: now,
+                                    firstDate: DateTime(now.year - 1),
+                                    lastDate: DateTime(now.year + 1),
+                                  );
+                                },
+                                icon: const Icon(Icons.calendar_today),
+                                label: const Text('DatePicker'),
+                              ),
+                              OutlinedButton.icon(
                                 onPressed: () =>
                                     _scaffoldKey.currentState?.openEndDrawer(),
                                 icon: const Icon(Icons.view_sidebar),
                                 label: const Text('Open EndDrawer'),
+                              ),
+                              OutlinedButton.icon(
+                                onPressed: () {
+                                  setState(() {
+                                    _customBlockerActive =
+                                        !_customBlockerActive;
+                                  });
+                                  if (_customBlockerActive) {
+                                    ads.bannerController.addBlocker(
+                                      _customBlockerToken,
+                                    );
+                                  } else {
+                                    ads.bannerController.removeBlocker(
+                                      _customBlockerToken,
+                                    );
+                                  }
+                                },
+                                icon: Icon(
+                                  _customBlockerActive
+                                      ? Icons.visibility_off
+                                      : Icons.visibility,
+                                ),
+                                label: Text(
+                                  _customBlockerActive
+                                      ? 'Unblock Custom'
+                                      : 'Block Custom',
+                                ),
                               ),
                               OutlinedButton.icon(
                                 onPressed: () {
