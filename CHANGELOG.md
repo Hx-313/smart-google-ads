@@ -1,3 +1,9 @@
+## 0.4.1
+
+* **Banner Failure Fallback (`SmartBannerAdWidget`):**
+  * Displays `BannerAdShimmer` (or `loadingWidget`) by default on load failures (`No fill`, errors, and timeouts) while still hiding for dialogs/drawers/menus and pro users.
+  * Added optional `errorWidget` parameter for user-side failure overrides.
+
 ## 0.4.0
 
 * **Drawer & `endDrawer` Ad Policy Protection:**

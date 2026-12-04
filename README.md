@@ -26,6 +26,7 @@ consent support.
 * **Real-Time Banner-Aware `SnackBar` (`SmartSnackBar`):** `SmartSnackBar.show(...)` / `context.showSmartSnackBar(...)` listens to `BannerAdController.effectiveBannerHeight` and animates its bottom offset in real time whenever a banner loads, resizes, or hides—preventing `SnackBar` overlap even when a banner is inside `Scaffold.body` or a `Stack`.
 * **Expanded `SmartDialog` Coverage:** Added `SmartDialog.showMenu` (for popup menus) and `SmartDialog.showGeneralDialog` using the same guaranteed `try / finally` blocker lifecycle.
 * **Keyed Overlay Blockers (`BannerAdController`):** Added `addBlocker(token)` / `removeBlocker(token)` alongside `onDialogOpened()` / `onDialogClosed()` so overlapping drawers, menus, and dialogs never interfere with each other's visibility state.
+* **Always-On Banner Shimmer Fallback (`SmartBannerAdWidget`):** Shows `BannerAdShimmer` (or `loadingWidget`) by default even when a banner fails to load (`No fill`, network error, or timeout), while still hiding for dialogs/drawers/menus and pro users. Override on the user side anytime via `errorWidget`.
 
 ## Step 1 — Install the package
 
@@ -521,8 +522,15 @@ loading state, and banner visibility for you:
 const SmartBannerAdWidget(
   padding: EdgeInsets.symmetric(vertical: 8),
   collapsible: true,
+  // Optional: override the default BannerAdShimmer shown on load failure
+  // errorWidget: MyFallbackBanner(),
 )
 ```
+
+By default, `SmartBannerAdWidget` keeps showing `BannerAdShimmer` (or
+`loadingWidget`) if an ad fails to load (`No fill`, error, or timeout), and
+still collapses for dialogs, drawers, menus, or pro users. Pass `errorWidget`
+to display a custom fallback instead.
 
 Native ads are opt-in because apps commonly need different placements:
 

@@ -15,6 +15,7 @@ class SmartBannerAdWidget extends StatefulWidget {
   final bool showAd;
   final Widget? loadingWidget;
   final Widget? placeholder;
+  final Widget? errorWidget;
   final bool isLarge;
   final Alignment alignment;
 
@@ -25,6 +26,7 @@ class SmartBannerAdWidget extends StatefulWidget {
     this.showAd = true,
     this.loadingWidget,
     this.placeholder,
+    this.errorWidget,
     this.isLarge = false,
     this.alignment = Alignment.center,
   });
@@ -184,21 +186,31 @@ class _SmartBannerAdWidgetState extends State<SmartBannerAdWidget> {
     final ad = _bannerAd;
     setState(() {
       _bannerAd = null;
-      _size = null;
       _loaded = false;
       _isLoading = false;
       _isFailed = true;
     });
-    _reportBannerHeight(0.0);
+    _syncBannerHeight();
     ad?.dispose();
   }
 
+  double _fallbackHeight() => widget.isLarge ? 100.0 : 50.0;
+
   void _syncBannerHeight() {
-    if (!_loaded || _size == null || !widget.showAd) {
+    if (!widget.showAd) {
       _reportBannerHeight(0.0);
       return;
     }
-    _reportBannerHeight(_size!.height.toDouble() + widget.padding.vertical);
+    if (_loaded && _size != null) {
+      _reportBannerHeight(_size!.height.toDouble() + widget.padding.vertical);
+      return;
+    }
+    if (_isFailed && widget.errorWidget == null) {
+      final height = _size?.height.toDouble() ?? _fallbackHeight();
+      _reportBannerHeight(height + widget.padding.vertical);
+      return;
+    }
+    _reportBannerHeight(0.0);
   }
 
   void _reportBannerHeight(double height) {
@@ -220,10 +232,31 @@ class _SmartBannerAdWidgetState extends State<SmartBannerAdWidget> {
     super.dispose();
   }
 
+  Widget _wrapWithPadding(Widget child) {
+    if (widget.padding == EdgeInsets.zero) return child;
+    return Padding(padding: widget.padding, child: child);
+  }
+
+  Widget _buildShimmer(BuildContext context, {AdSize? size}) {
+    final width = size?.width.toDouble() ?? MediaQuery.sizeOf(context).width;
+    final height = size?.height.toDouble() ?? _fallbackHeight();
+    final loaderChild =
+        widget.loadingWidget ?? BannerAdShimmer(width: width, height: height);
+
+    return _wrapWithPadding(
+      Align(
+        alignment: widget.alignment,
+        child: SizedBox(
+          width: width,
+          height: height,
+          child: ClipRect(child: loaderChild),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    if (_isFailed) return const SizedBox.shrink();
-
     // ✅ FIX: Check if initialized here too!
     if (!AdsService.isInitialized) {
       return widget.placeholder ?? const SizedBox.shrink();
@@ -243,49 +276,33 @@ class _SmartBannerAdWidgetState extends State<SmartBannerAdWidget> {
           return widget.placeholder ?? const SizedBox.shrink();
         }
 
+        if (_isFailed) {
+          if (widget.errorWidget != null) {
+            return _wrapWithPadding(widget.errorWidget!);
+          }
+          return _buildShimmer(context, size: _size);
+        }
+
         if (_isLoading) {
           final size = _size;
           if (size == null) return const SizedBox.shrink();
-
-          final defaultLoader = BannerAdShimmer(
-            width: size.width.toDouble(),
-            height: size.height.toDouble(),
-          );
-          final loaderChild = widget.loadingWidget ?? defaultLoader;
-          final sizedLoader = Align(
-            alignment: widget.alignment,
-            child: SizedBox(
-              width: size.width.toDouble(),
-              height: size.height.toDouble(),
-              child: ClipRect(child: loaderChild),
-            ),
-          );
-
-          if (widget.padding == EdgeInsets.zero) {
-            return sizedLoader;
-          }
-
-          return Padding(padding: widget.padding, child: sizedLoader);
+          return _buildShimmer(context, size: size);
         }
 
         if (!_loaded || _bannerAd == null || _size == null) {
           return const SizedBox.shrink();
         }
 
-        final adChild = Align(
-          alignment: widget.alignment,
-          child: SizedBox(
-            width: _size!.width.toDouble(),
-            height: _size!.height.toDouble(),
-            child: AdWidget(ad: _bannerAd!),
+        return _wrapWithPadding(
+          Align(
+            alignment: widget.alignment,
+            child: SizedBox(
+              width: _size!.width.toDouble(),
+              height: _size!.height.toDouble(),
+              child: AdWidget(ad: _bannerAd!),
+            ),
           ),
         );
-
-        if (widget.padding == EdgeInsets.zero) {
-          return adChild;
-        }
-
-        return Padding(padding: widget.padding, child: adChild);
       },
     );
   }
